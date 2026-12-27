@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextStudio Pro — Editor de Textos 3D y Texturas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@700;900&family=Fredoka:wght@600;700&family=Lobster&family=Montserrat:wght@700;900&family=Orbitron:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@700;900&family=Poppins:wght@700;900&family=Press+Start+2P&family=Righteous&family=Rubik+Mono+One&family=Russo+One&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0f1117;
+      --bg-panel: #171a24;
+      --bg-input: #222634;
+      --border: #2e3446;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      height: 58px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      background: linear-gradient(90deg, #fde047, #f59e0b, #b45309);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #2c3244;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .app-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 340px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    input[type="color"] {
+      width: 40px;
+      height: 28px;
+      border: none;
+      border-radius: 4px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .preset-card {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.75rem;
+      transition: transform 0.15s, border-color 0.15s;
+      background: #11131a;
+      user-select: none;
+    }
+
+    .preset-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .preset-card.active {
+      border-color: var(--accent);
+    }
+
+    .canvas-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: auto;
+      background-color: #0b0d13;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkerboard {
+      background-image:
+        linear-gradient(45deg, #2b2f3a 25%, transparent 25%),
+        linear-gradient(-45deg, #2b2f3a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2b2f3a 75%),
+        linear-gradient(-45deg, transparent 75%, #2b2f3a 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #1e2129;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: calc(100vh - 120px);
+      display: block;
+    }
+
+    .file-upload {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-upload input[type="file"] {
+      display: none;
+    }
+
+    .file-btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .app-container {
+        flex-direction: column-reverse;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      .canvas-area {
+        min-height: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">✨ <span>TextStudio Pro</span></div>
+    <div class="header-actions">
+      <button class="btn" id="toggleBgBtn">Fondo: Transparente</button>
+      <button class="btn btn-primary" id="downloadBtn">⬇ Descargar PNG Transparente</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <aside class="sidebar">
+
+      <div class="section">
+        <div class="section-title">Texto y Tipografía</div>
+        <textarea id="textInput" placeholder="Escribe tu texto...">ORO 3D</textarea>
+        <label>Tipografía (Google Fonts)</label>
+        <select id="fontFamily">
+          <option value="'Anton', sans-serif">Anton (Impacto)</option>
+          <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+          <option value="'Cinzel', serif" selected>Cinzel (Elegante / Lujo)</option>
+          <option value="'Montserrat', sans-serif">Montserrat Black</option>
+          <option value="'Orbitron', sans-serif">Orbitron (Futurista)</option>
+          <option value="'Bangers', cursive">Bangers (Comic)</option>
+          <option value="'Black Ops One', cursive">Black Ops One (Militar)</option>
+          <option value="'Fredoka', sans-serif">Fredoka (Redonda)</option>
+          <option value="'Lobster', cursive">Lobster (Script)</option>
+          <option value="'Oswald', sans-serif">Oswald</option>
+          <option value="'Pacifico', cursive">Pacifico (Cursiva)</option>
+          <option value="'Permanent Marker', cursive">Permanent Marker</option>
+          <option value="'Playfair Display', serif">Playfair Display</option>
+          <option value="'Poppins', sans-serif">Poppins Black</option>
+          <option value="'Press Start 2P', cursive">Press Start 2P (Pixel)</option>
+          <option value="'Righteous', cursive">Righteous</option>
+          <option value="'Rubik Mono One', sans-serif">Rubik Mono One</option>
+          <option value="'Russo One', sans-serif">Russo One (Gamer)</option>
+          <option value="'Teko', sans-serif">Teko</option>
+        </select>
+
+        <label>Tamaño <span id="fontSizeVal">150px</span></label>
+        <input type="range" id="fontSize" min="40" max="280" value="150" />
+
+        <label>Espaciado entre letras <span id="letterSpacingVal">4px</span></label>
+        <input type="range" id="letterSpacing" min="-10" max="40" value="4" />
+
+        <label>Interlineado <span id="lineHeightVal">1.15</span></label>
+        <input type="range" id="lineHeight" min="0.8" max="2.0" step="0.05" value="1.15" />
+      </div>
+
+      <div class="section">
+        <div class="section-title">Texturas y Estilos</div>
+        <div class="presets-grid" id="presetsGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Imagen Dentro del Texto</div>
+        <div class="file-upload">
+          <label class="btn file-btn" for="imageInput">🖼 Subir Imagen de Relleno</label>
+          <input type="file" id="imageInput" accept="image/*" />
+        </div>
+        <button class="btn" id="clearImageBtn" style="display:none; justify-content:center;">Quitar Imagen</button>
+        <div id="imageControls" style="display:none; flex-direction:column; gap:8px;">
+          <label>Escala de Imagen <span id="imgScaleVal">1.0</span></label>
+          <input type="range" id="imgScale" min="0.2" max="4.0" step="0.05" value="1.0" />
+          <label>Posición X <span id="imgXVal">0</span></label>
+          <input type="range" id="imgX" min="-500" max="500" value="0" />
+          <label>Posición Y <span id="imgYVal">0</span></label>
+          <input type="range" id="imgY" min="-500" max="500" value="0" />
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Extrusión 3D</div>
+        <label>Profundidad 3D <span id="depthVal">14</span></label>
+        <input type="range" id="depth" min="0" max="40" value="14" />
+        <label>Ángulo 3D <span id="angleVal">135°</span></label>
+        <input type="range" id="angle" min="0" max="360" value="135" />
+        <div class="row">
+          <label>Color 3D <input type="color" id="depthColor" value="#4a2e00" /></label>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Bordes y Brillo</div>
+        <label>Grosor Borde 1 <span id="stroke1Val">6px</span></label>
+        <input type="range" id="stroke1Width" min="0" max="30" value="6" />
+        <div class="row">
+          <label>Color Borde 1 <input type="color" id="stroke1Color" value="#2b1700" /></label>
+        </div>
+
+        <label>Grosor Borde 2 <span id="stroke2Val">0px</span></label>
+        <input type="range" id="stroke2Width" min="0" max="40" value="0" />
+        <div class="row">
+          <label>Color Borde 2 <input type="color" id="stroke2Color" value="#ffffff" /></label>
+        </div>
+
+        <label>Brillo / Sombra <span id="glowVal">20px</span></label>
+        <input type="range" id="glowBlur" min="0" max="60" value="20" />
+        <div class="row">
+          <label>Color Brillo <input type="color" id="glowColor" value="#f59e0b" /></label>
+        </div>
+      </div>
+
+    </aside>
+
+    <main class="canvas-area">
+      <div class="canvas-wrapper checkerboard" id="canvasWrapper">
+        <canvas id="canvas" width="1280" height="720"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const presets = [
+      {
+        id: 'gold',
+        name: 'Oro Real',
+        preview: 'linear-gradient(180deg, #fff6b7 0%, #f59e0b 45%, #78350f 55%, #fde047 100%)',
+        stops: [[0, '#fff7cc'], [0.25, '#facc15'], [0.5, '#92400e'], [0.55, '#fde047'], [0.85, '#b45309'], [1, '#fef08a']],
+        depthColor: '#3b2100',
+        stroke1Color: '#291500',
+        stroke1Width: 6,
+        glowColor: '#f59e0b',
+        glowBlur: 20,
+        depth: 14,
+        angle: 135
+      },
+      {
+        id: 'chrome',
+        name: 'Cromo',
+        preview: 'linear-gradient(180deg, #ffffff 0%, #94a3b8 48%, #1e293b 52%, #e2e8f0 100%)',
+        stops: [[0, '#ffffff'], [0.35, '#cbd5e1'], [0.49, '#334155'], [0.51, '#0f172a'], [0.75, '#94a3b8'], [1, '#f8fafc']],
+        depthColor: '#1e293b',
+        stroke1Color: '#0f172a',
+        stroke1Width: 5,
+        glowColor: '#cbd5e1',
+        glowBlur: 12,
+        depth: 12,
+        angle: 135
+      },
+      {
+        id: 'silver',
+        name: 'Plateado',
+        preview: 'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 40%, #64748b 65%, #e2e8f0 100%)',
+        stops: [[0, '#ffffff'], [0.25, '#e2e8f0'], [0.5, '#64748b'], [0.75, '#cbd5e1'], [1, '#475569']],
+        depthColor: '#334155',
+        stroke1Color: '#1e293b',
+        stroke1Width: 4,
+        glowColor: '#e2e8f0',
+        glowBlur: 15,
+        depth: 10,
+        angle: 120
+      },
+      {
+        id: 'rosegold',
+        name: 'Oro Rosa',
+        preview: 'linear-gradient(180deg, #ffe4e6 0%, #f43f5e 48%, #881337 55%, #fecdd3 100%)',
+        stops: [[0, '#fff1f2'], [0.3, '#fda4af'], [0.5, '#9f1239'], [0.6, '#fb7185'], [1, '#ffe4e6']],
+        depthColor: '#4c0519',
+        stroke1Color: '#4c0519',
+        stroke1Width: 5,
+        glowColor: '#fb7185',
+        glowBlur: 18,
+        depth: 12,
+        angle: 135
+      },
+      {
+        id: 'fire',
+        name: 'Fuego',
+        preview: 'linear-gradient(180deg, #fef08a 0%, #f97316 50%, #991b1b 100%)',
+        stops: [[0, '#fef9c3'], [0.3, '#facc15'], [0.6, '#ea580c'], [1, '#7f1d1d']],
+        depthColor: '#450a0a',
+        stroke1Color: '#450a0a',
+        stroke1Width: 6,
+        glowColor: '#f97316',
+        glowBlur: 28,
+        depth: 10,
+        angle: 90
+      },
+      {
+        id: 'neon',
+        name: 'Neón Ciber',
+        preview: 'linear-gradient(90deg, #06b6d4, #d946ef)',
+        stops: [[0, '#22d3ee'], [0.5, '#f0abfc'], [1, '#e879f9']],
+        depthColor: '#3b0764',
+        stroke1Color: '#ffffff',
+        stroke1Width: 3,
+        glowColor: '#d946ef',
+        glowBlur: 35,
+        depth: 4,
+        angle: 135
+      },
+      {
+        id: 'emerald',
+        name: 'Esmeralda',
+        preview: 'linear-gradient(180deg, #a7f3d0 0%, #10b981 50%, #064e3b 100%)',
+        stops: [[0, '#d1fae5'], [0.35, '#34d399'], [0.55, '#065f46'], [1, '#6ee7b7']],
+        depthColor: '#022c22',
+        stroke1Color: '#022c22',
+        stroke1Width: 5,
+        glowColor: '#10b981',
+        glowBlur: 18,
+        depth: 14,
+        angle: 135
+      },
+      {
+        id: 'ice',
+        name: 'Hielo',
+        preview: 'linear-gradient(180deg, #ffffff 0%, #7dd3fc 50%, #0369a1 100%)',
+        stops: [[0, '#ffffff'], [0.3, '#bae6fd'], [0.55, '#0284c7'], [1, '#e0f2fe']],
+        depthColor: '#0c4a6e',
+        stroke1Color: '#082f49',
+        stroke1Width: 4,
+        glowColor: '#38bdf8',
+        glowBlur: 22,
+        depth: 12,
+        angle: 135
+      },
+      {
+        id: 'rainbow',
+        name: 'Arcoíris',
+        preview: 'linear-gradient(90deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7)',
+        stops: [[0, '#ef4444'], [0.25, '#f59e0b'], [0.5, '#22c55e'], [0.75, '#3b82f6'], [1, '#a855f7']],
+        depthColor: '#1e1b4b',
+        stroke1Color: '#ffffff',
+        stroke1Width: 5,
+        glowColor: '#a855f7',
+        glowBlur: 16,
+        depth: 10,
+        angle: 135
+      }
+    ];
+
+    let activePreset = presets[0];
+    let fillImage = null;
+    let showTransparentBg = true;
+
+    const el = (id) => document.getElementById(id);
+
+    function initPresets() {
+      const grid = el('presetsGrid');
+      presets.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'preset-card' + (i === 0 ? ' active' : '');
+        card.innerHTML = `<span style="background:${p.preview}; -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:0.9rem;">ABC</span><div style="color:#cbd5e1; font-size:0.68rem; margin-top:4px;">${p.name}</div>`;
+        card.onclick = () => {
+          document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          activePreset = p;
+          el('depthColor').value = p.depthColor;
+          el('stroke1Color').value = p.stroke1Color;
+          el('stroke1Width').value = p.stroke1Width;
+          el('glowColor').value = p.glowColor;
+          el('glowBlur').value = p.glowBlur;
+          el('depth').value = p.depth;
+          el('angle').value = p.angle;
+          updateLabels();
+          render();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function updateLabels() {
+      el('fontSizeVal').textContent = el('fontSize').value + 'px';
+      el('letterSpacingVal').textContent = el('letterSpacing').value + 'px';
+      el('lineHeightVal').textContent = el('lineHeight').value;
+      el('depthVal').textContent = el('depth').value;
+      el('angleVal').textContent = el('angle').value + '°';
+      el('stroke1Val').textContent = el('stroke1Width').value + 'px';
+      el('stroke2Val').textContent = el('stroke2Width').value + 'px';
+      el('glowVal').textContent = el('glowBlur').value + 'px';
+      el('imgScaleVal').textContent = parseFloat(el('imgScale').value).toFixed(2);
+      el('imgXVal').textContent = el('imgX').value;
+      el('imgYVal').textContent = el('imgY').value;
+    }
+
+    function drawTextLines(targetCtx, lines, fontSize, lineHeight, letterSpacing, isStroke, strokeWidth) {
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      const totalHeight = lines.length * fontSize * lineHeight;
+      const startY = canvas.height / 2 - totalHeight / 2 + (fontSize * lineHeight) / 2;
+
+      lines.forEach((line, i) => {
+        const y = startY + i * fontSize * lineHeight;
+        if (letterSpacing === 0) {
+          if (isStroke) {
+            targetCtx.lineWidth = strokeWidth;
+            targetCtx.lineJoin = 'round';
+            targetCtx.strokeText(line, canvas.width / 2, y);
+          } else {
+            targetCtx.fillText(line, canvas.width / 2, y);
+          }
+        } else {
+          const chars = Array.from(line);
+          let totalW = 0;
+          const widths = chars.map(ch => {
+            const w = targetCtx.measureText(ch).width;
+            totalW += w + letterSpacing;
+            return w;
+          });
+          totalW -= letterSpacing;
+          let x = canvas.width / 2 - totalW / 2;
+          chars.forEach((ch, idx) => {
+            const cx = x + widths[idx] / 2;
+            if (isStroke) {
+              targetCtx.lineWidth = strokeWidth;
+              targetCtx.lineJoin = 'round';
+              targetCtx.strokeText(ch, cx, y);
+            } else {
+              targetCtx.fillText(ch, cx, y);
+            }
+            x += widths[idx] + letterSpacing;
+          });
+        }
+      });
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const text = el('textInput').value || ' ';
+      const lines = text.split('\n');
+      const fontFamily = el('fontFamily').value;
+      const fontSize = parseInt(el('fontSize').value, 10);
+      const letterSpacing = parseInt(el('letterSpacing').value, 10);
+      const lineHeight = parseFloat(el('lineHeight').value);
+      const depth = parseInt(el('depth').value, 10);
+      const angle = (parseInt(el('angle').value, 10) * Math.PI) / 180;
+      const depthColor = el('depthColor').value;
+      const stroke1Width = parseInt(el('stroke1Width').value, 10);
+      const stroke1Color = el('stroke1Color').value;
+      const stroke2Width = parseInt(el('stroke2Width').value, 10);
+      const stroke2Color = el('stroke2Color').value;
+      const glowBlur = parseInt(el('glowBlur').value, 10);
+      const glowColor = el('glowColor').value;
+
+      const fontStr = `900 ${fontSize}px ${fontFamily}`;
+      ctx.font = fontStr;
+
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+
+      // 1. Sombra / Resplandor exterior
+      if (glowBlur > 0) {
+        ctx.save();
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = glowBlur;
+        ctx.fillStyle = glowColor;
+        const ox = dx * depth;
+        const oy = dy * depth;
+        ctx.translate(ox, oy);
+        drawTextLines(ctx, lines, fontSize, lineHeight, letterSpacing, false, 0);
+        ctx.restore();
+      }
+
+      // 2. Extrusión 3D
+      if (depth > 0) {
+        ctx.save();
+        ctx.fillStyle = depthColor;
+        ctx.strokeStyle = depthColor;
+        for (let i = depth; i >= 1; i--) {
+          ctx.save();
+          ctx.translate(dx * i, dy * i);
+          if (stroke1Width > 0) {
+            drawTextLines(ctx, lines, fontSize, lineHeight, letterSpacing, true, stroke1Width + stroke2Width);
+          }
+          drawTextLines(ctx, lines, fontSize, lineHeight, letterSpacing, false, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // 3. Borde 2 (Exterior)
+      if (stroke2Width > 0) {
+        ctx.save();
+        ctx.strokeStyle = stroke2Color;
+        drawTextLines(ctx, lines, fontSize, lineHeight, letterSpacing, true, stroke1Width + stroke2Width * 2);
+        ctx.restore();
+      }
+
+      // 4. Borde 1 (Interior)
+      if (stroke1Width > 0) {
+        ctx.save();
+        ctx.strokeStyle = stroke1Color;
+        drawTextLines(ctx, lines, fontSize, lineHeight, letterSpacing, true, stroke1Width * 2);
+        ctx.restore();
+      }
+
+      // 5. Relleno frontal (Imagen o Gradiente Metálico)
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = canvas.width;
+      maskCanvas.height = canvas.height;
+      const mCtx = maskCanvas.getContext('2d');
+      mCtx.font = fontStr;
+      mCtx.fillStyle = '#ffffff';
+      drawTextLines(mCtx, lines, fontSize, lineHeight, letterSpacing, false, 0);
+
+      mCtx.globalCompositeOperation = 'source-in';
+
+      if (fillImage) {
+        const scale = parseFloat(el('imgScale').value);
+        const offsetX = parseInt(el('imgX').value, 10);
+        const offsetY = parseInt(el('imgY').value, 10);
+        const imgW = fillImage.width * scale;
+        const imgH = fillImage.height * scale;
+        mCtx.drawImage(
+          fillImage,
+          canvas.width / 2 - imgW / 2 + offsetX,
+          canvas.height / 2 - imgH / 2 + offsetY,
+          imgW,
+          imgH
+        );
+      } else {
+        const totalH = lines.length * fontSize * lineHeight;
+        const grad = activePreset.id === 'rainbow'
+          ? mCtx.createLinearGradient(canvas.width * 0.2, 0, canvas.width * 0.8, 0)
+          : mCtx.createLinearGradient(0, canvas.height / 2 - totalH / 2, 0, canvas.height / 2 + totalH / 2);
+
+        activePreset.stops.forEach(([pos, color]) => grad.addColorStop(pos, color));
+        mCtx.fillStyle = grad;
+        mCtx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      ctx.drawImage(maskCanvas, 0, 0);
+    }
+
+    // Eventos
+    document.querySelectorAll('input, textarea, select').forEach(node => {
+      if (node.type !== 'file') {
+        node.addEventListener('input', () => {
+          updateLabels();
+          render();
+        });
+      }
+    });
+
+    el('imageInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          fillImage = img;
+          el('clearImageBtn').style.display = 'inline-flex';
+          el('imageControls').style.display = 'flex';
+          render();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    el('clearImageBtn').addEventListener('click', () => {
+      fillImage = null;
+      el('imageInput').value = '';
+      el('clearImageBtn').style.display = 'none';
+      el('imageControls').style.display = 'none';
+      render();
+    });
+
+    el('toggleBgBtn').addEventListener('click', () => {
+      showTransparentBg = !showTransparentBg;
+      const wrapper = el('canvasWrapper');
+      if (showTransparentBg) {
+        wrapper.classList.add('checkerboard');
+        wrapper.style.backgroundColor = '';
+        el('toggleBgBtn').textContent = 'Fondo: Transparente';
+      } else {
+        wrapper.classList.remove('checkerboard');
+        wrapper.style.backgroundColor = '#0b0d13';
+        el('toggleBgBtn').textContent = 'Fondo: Oscuro';
+      }
+    });
+
+    el('downloadBtn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'textstudio-pro.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    initPresets();
+    updateLabels();
+    document.fonts.ready.then(() => render());
+  </script>
+</body>
+</html>
